@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>VeriViz Browser Chart Auditor</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <div>
+        <div class="brand">VeriViz · Chart Auditor</div>
+        <div class="sub" id="pageDomain">Scanning active tab...</div>
+      </div>
+      <button class="btn btn-sm" id="rescanBtn" type="button">Rescan</button>
+    </header>
+
+    <div class="server-row">
+      <label for="serverUrlInput">VeriViz Server</label>
+      <input id="serverUrlInput" value="http://127.0.0.1:8000" />
+    </div>
+
+    <div id="statusBox" class="status hidden"></div>
+    <div id="chartsList" class="list"></div>
+    <div id="resultBox" class="result hidden"></div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

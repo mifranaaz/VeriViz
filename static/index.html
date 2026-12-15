@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeriViz · ChartCheck — Editorial Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Minimal Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <i data-lucide="shield-check"></i>
+        </div>
+        <div>
+          <div class="brand-title">VeriViz · ChartCheck</div>
+          <div class="brand-sub">Editorial Intelligence</div>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Workspace</div>
+      <nav class="nav-list" aria-label="Primary Navigation">
+        <button class="nav-item active" data-view="overview">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="workspace">
+          <i data-lucide="scan-search"></i>
+          <span>New Analysis</span>
+        </button>
+        <button class="nav-item" data-view="repair">
+          <i data-lucide="shield-check"></i>
+          <span>Data Repair</span>
+        </button>
+        <button class="nav-item" data-view="history">
+          <i data-lucide="history"></i>
+          <span>Analysis History</span>
+        </button>
+        <button class="nav-item" data-view="studio">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>Correction Studio</span>
+        </button>
+        <button class="nav-item" data-view="reports">
+          <i data-lucide="file-text"></i>
+          <span>Reports</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-note">
+          <strong id="sidebarAiTitle">Deterministic Audit</strong>
+          <span id="sidebarAiNote">Python statistical checks, Truth Simulator, Chart Recommendations, Uncertainty &amp; WCAG Audit.</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <!-- Top Navigation -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation">
+            <i data-lucide="menu"></i>
+          </button>
+          <div>
+            <div class="breadcrumbs">
+              <span>VeriViz</span>
+              <span>/</span>
+              <span id="breadcrumbCurrent">Overview</span>
+            </div>
+            <h1 class="page-title" id="pageTitle">Editorial Overview</h1>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="btn btn-sage btn-sm" id="quickNewAnalysisBtn">
+            <i data-lucide="plus"></i>
+            <span>New Audit</span>
+          </button>
+          <button class="icon-btn" id="notifBtn" aria-label="Notifications">
+            <i data-lucide="bell"></i>
+            <span class="notif-dot" id="notifDot"></span>
+          </button>
+          <div class="notif-popover" id="notifPopover">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:13px;">Session Activity</strong>
+              <span class="badge badge-neutral" id="notifCountBadge">0</span>
+            </div>
+            <div id="notifList" style="font-size:12px;color:var(--text-secondary);">
+              No audits executed yet in this session.
+            </div>
+          </div>
+          <div class="profile-pill">
+            <div class="profile-avatar">VV</div>
+            <span>Editorial Desk</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <div id="globalAlert" class="alert-banner hidden" role="alert">
+          <div id="globalAlertText"></div>
+          <button class="btn btn-sm" id="dismissAlertBtn" type="button">Dismiss</button>
+        </div>
+
+        <!-- VIEW 1: OVERVIEW -->
+        <section id="view-overview" class="view-panel active">
+          <div class="grid-stats">
+            <div class="stat-card">
+              <div>
+                <div class="stat-label">Charts Analyzed</div>
+                <div class="stat-value tabular-nums" id="statAnalyzed">0</div>
+              </div>
+              <div class="stat-icon"><i data-lucide="bar-chart-3"></i></div>
+            </div>
+            <div class="stat-card">
+              <div>
+                <div class="stat-label">Verified Charts</div>
+                <div class="stat-value tabular-nums" id="statVerified">0</div>
+              </div>
+              <div class="stat-icon"><i data-lucide="check-circle-2"></i></div>
+            </div>
+            <div class="stat-card">
+              <div>
+                <div class="stat-label">Detected Issues</div>
+                <div class="stat-value tabular-nums" id="statIssues">0</div>
+              </div>
+              <div class="stat-icon"><i data-lucide="alert-triangle"></i></div>
+            </div>
+            <div class="stat-card">
+              <div>
+                <div class="stat-label">Avg. Integrity / WCAG</div>
+                <div class="stat-value tabular-nums" id="statAvgScore" style="font-size:21px;">—</div>
+              </div>
+              <div class="stat-icon"><i data-lucide="gauge"></i></div>
+            </div>
+          </div>
+
+          <div class="upload-hero">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Audit a Chart or Dataset</h2>
+                  <p class="card-subtitle">
+                    Upload CSV, Excel (.xlsx), or a chart image to inspect explainability, simulate axis scaling, check uncertainty, and audit WCAG accessibility.
+                  </p>
+                </div>
+                <span class="badge badge-pass" id="overviewEngineBadge">Local Python Engine</span>
+              </div>
+
+              <div class="dropzone" id="overviewDropzone">
+                <input type="file" id="overviewCsvInput" accept=".csv,.xlsx,.xlsm,.xls,text/csv" class="hidden" />
+                <div class="dropzone-icon"><i data-lucide="upload-cloud"></i></div>
+                <div style="font-weight:600;margin-bottom:4px;">Drop a CSV or Excel (.xlsx) file here or click to browse</div>
+                <div style="font-size:12px;color:var(--text-secondary);">
+                  Supports CSV and Excel workbooks up to 5 MB / 50,000 rows
+                </div>
+              </div>
+
+              <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+                <button class="btn btn-primary" id="overviewRepairBtn" type="button">
+                  <i data-lucide="shield-check"></i>
+                  <span>Auto-Repair &amp; Clean CSV</span>
+                </button>
+                <input type="file" id="overviewRepairFileInput" accept=".csv,text/csv" class="hidden" />
+                <button class="btn btn-sage" id="goCsvWorkspaceBtn" type="button">
+                  <i data-lucide="file-spreadsheet"></i>
+                  <span>Configure Dataset Audit</span>
+                </button>
+                <button class="btn" id="goOcrWorkspaceBtn" type="button">
+                  <i data-lucide="image"></i>
+                  <span>Upload Chart Image (OCR &amp; Pixel Audit)</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Instant Sample Cases</h2>
+                  <p class="card-subtitle">Load real demo CSVs directly into the 6-module audit workspace</p>
+                </div>
+              </div>
+              <div class="sample-list" id="overviewSamplesList">
+                <div class="skeleton" style="height:54px;"></div>
+                <div class="skeleton" style="height:54px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Analysis History</h2>
+                <p class="card-subtitle">Click any completed audit to reopen all 6 analysis tabs</p>
+              </div>
+              <button class="btn btn-sm" id="viewAllHistoryBtn" type="button">View All</button>
+            </div>
+            <div id="overviewHistoryList"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: NEW ANALYSIS / UNIFIED WORKSPACE -->
+        <section id="view-workspace" class="view-panel">
+          <!-- Analysis Timeline -->
+          <div class="timeline-bar" aria-label="Analysis pipeline timeline">
+            <div class="timeline-step active" data-step="upload">
+              <span class="step-dot">1</span><span>Upload</span>
+            </div>
+            <div class="timeline-connector"></div>
+            <div class="timeline-step" data-step="recognition">
+              <span class="step-dot">2</span><span>Recognition</span>
+            </div>
+            <div class="timeline-connector"></div>
+            <div class="timeline-step" data-step="validation">
+              <span class="step-dot">3</span><span>Validation</span>
+            </div>
+            <div class="timeline-connector"></div>
+            <div class="timeline-step" data-step="findings">
+              <span class="step-dot">4</span><span>5-Module Audit</span>
+            </div>
+            <div class="timeline-connector"></div>
+            <div class="timeline-step" data-step="correction">
+              <span class="step-dot">5</span><span>Improve &amp; Export</span>
+            </div>
+          </div>
+
+          <!-- Data Intake & Configuration -->
+          <div class="grid-workspace-top">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">1. Unified Data &amp; Chart Intake</h2>
+                  <p class="card-subtitle" id="activeDatasetMeta">Upload CSV / Excel or inspect a chart image</p>
+                </div>
+                <div class="tabs">
+                  <button class="tab-btn active" data-intake-tab="csv" type="button">CSV / Excel</button>
+                  <button class="tab-btn" data-intake-tab="ocr" type="button">Chart Image</button>
+                </div>
+              </div>
+
+              <!-- CSV / Excel Intake Panel -->
+              <div id="intake-csv-panel">
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+                  <label class="btn btn-sage btn-sm" for="workspaceCsvInput" style="cursor:pointer;">
+                    <i data-lucide="upload"></i>
+                    <span>Choose CSV / Excel</span>
+                  </label>
+                  <input type="file" id="workspaceCsvInput" accept=".csv,.xlsx,.xlsm,.xls,text/csv" class="hidden" />
+                  <button class="btn btn-primary btn-sm" id="workspaceRepairBtn" type="button">
+                    <i data-lucide="shield-check"></i>
+                    <span>Auto-Repair Loaded CSV</span>
+                  </button>
+                  <select class="select" id="workspaceSampleSelect" style="max-width:300px;">
+                    <option value="">Or load a sample CSV...</option>
+                  </select>
+                </div>
+
+                <div id="datasetWarnings" class="alert-banner alert-warn hidden"></div>
+
+                <div id="csvPreviewWrap" class="table-wrap">
+                  <div class="empty-state" style="border:none;">
+                    <i data-lucide="table-2" style="width:28px;height:28px;color:var(--accent-primary);"></i>
+                    <div style="font-weight:600;color:var(--text-main);">No dataset loaded yet</div>
+                    <div style="font-size:12px;">Upload a CSV / Excel file or pick a sample case above to inspect rows and column types.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Image OCR & Chart-Only Intake Panel -->
+              <div id="intake-ocr-panel" class="hidden">
+                <div class="ocr-grid">
+                  <div>
+                    <div class="dropzone" id="ocrDropzone" style="padding:18px 14px;">
+                      <input type="file" id="ocrImageInput" accept="image/*" class="hidden" />
+                      <div class="dropzone-icon"><i data-lucide="scan-text"></i></div>
+                      <div style="font-weight:600;font-size:13px;">Upload chart screenshot (PNG/JPG/WEBP)</div>
+                      <div style="font-size:11.5px;color:var(--text-secondary);">Runs pixel WCAG contrast audit + Tesseract.js OCR</div>
+                    </div>
+                    <div id="ocrProgressWrap" class="hidden" style="margin-top:10px;">
+                      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                        <span id="ocrStatusLabel">Initializing OCR...</span>
+                        <span id="ocrPercentLabel" class="tabular-nums">0%</span>
+                      </div>
+                      <div style="height:6px;background:var(--bg-subtle);border-radius:999px;overflow:hidden;">
+                        <div id="ocrProgressBar" style="height:100%;width:0%;background:var(--accent-primary);transition:width 150ms;"></div>
+                      </div>
+                    </div>
+                    <img id="ocrImagePreview" class="ocr-preview-img hidden" alt="Uploaded chart preview" style="margin-top:10px;" />
+                    <details id="ocrRawTextDetails" class="hidden" style="margin-top:8px;font-size:12px;">
+                      <summary style="cursor:pointer;color:var(--text-secondary);font-weight:600;">Raw OCR Text</summary>
+                      <pre id="ocrRawText" style="white-space:pre-wrap;background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border);margin-top:6px;max-height:110px;overflow:auto;"></pre>
+                    </details>
+                  </div>
+
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+                      <strong style="font-size:13px;">Editable Extracted Table</strong>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button class="btn btn-sm" id="ocrDemoPngBtn" type="button" title="Render a sample PNG chart and run Tesseract OCR + Pixel Audit">Demo PNG</button>
+                        <button class="btn btn-sm" id="ocrChartOnlyBtn" type="button" title="Inspect uploaded image without a CSV">Chart-Only Audit</button>
+                        <button class="btn btn-sm" id="ocrAddRowBtn" type="button">+ Row</button>
+                        <button class="btn btn-primary btn-sm" id="ocrCommitTableBtn" type="button">Use Table Data</button>
+                      </div>
+                    </div>
+                    <div class="table-wrap" style="max-height:250px;">
+                      <table id="ocrEditableTable">
+                        <thead>
+                          <tr>
+                            <th class="row-num-col">#</th>
+                            <th><input class="cell-input" id="ocrHeaderX" value="Label" aria-label="X column name" /></th>
+                            <th><input class="cell-input" id="ocrHeaderY" value="Value" aria-label="Y column name" /></th>
+                            <th style="width:44px;"></th>
+                          </tr>
+                        </thead>
+                        <tbody id="ocrTableBody">
+                          <tr>
+                            <td class="row-num-col">1</td>
+                            <td><input class="cell-input" value="Item A" /></td>
+                            <td><input class="cell-input" value="50" /></td>
+                            <td><button class="btn btn-sm ocr-del-row" type="button" title="Remove row">×</button></td>
+                          </tr>
+                          <tr>
+                            <td class="row-num-col">2</td>
+                            <td><input class="cell-input" value="Item B" /></td>
+                            <td><input class="cell-input" value="55" /></td>
+                            <td><button class="btn btn-sm ocr-del-row" type="button" title="Remove row">×</button></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chart Settings & Optional Claim -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">2. Chart Settings &amp; Claim</h2>
+                  <p class="card-subtitle">Configure how the chart was presented and launch the unified audit</p>
+                </div>
+                <button class="btn btn-primary" id="runAnalysisBtn" type="button" disabled>
+                  <i data-lucide="play"></i>
+                  <span>Run Full Audit</span>
+                </button>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="cfgChartType">Chart Type</label>
+                  <select class="select" id="cfgChartType">
+                    <option value="bar">Bar Chart</option>
+                    <option value="line">Line Chart</option>
+                    <option value="pie">Pie Chart</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="cfgTitle">Audit Title (optional)</label>
+                  <input class="input" id="cfgTitle" placeholder="e.g. Q4 Revenue Presentation" />
+                </div>
+                <div class="field">
+                  <label for="cfgXCol">X / Label Column</label>
+                  <select class="select" id="cfgXCol"></select>
+                </div>
+                <div class="field">
+                  <label for="cfgYCol">Primary Y / Value Column</label>
+                  <select class="select" id="cfgYCol"></select>
+                </div>
+                <div class="field" id="cfgY2Wrap">
+                  <label for="cfgY2Col">Secondary Y Column (Dual Axis)</label>
+                  <select class="select" id="cfgY2Col">
+                    <option value="">None</option>
+                  </select>
+                </div>
+                <div class="field" id="cfgPctWrap">
+                  <label for="cfgPctCol">Declared % Column (Pie)</label>
+                  <select class="select" id="cfgPctCol">
+                    <option value="">None</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-grid" style="margin-top:10px;grid-template-columns:repeat(4,minmax(0,1fr));">
+                <div class="field">
+                  <label for="cfgYMin">Y-Axis Min</label>
+                  <input class="input tabular-nums" id="cfgYMin" type="number" step="any" placeholder="Auto (0)" />
+                </div>
+                <div class="field">
+                  <label for="cfgYMax">Y-Axis Max</label>
+                  <input class="input tabular-nums" id="cfgYMax" type="number" step="any" placeholder="Auto" />
+                </div>
+                <div class="field">
+                  <label for="cfgFirstRow">First Row Shown</label>
+                  <input class="input tabular-nums" id="cfgFirstRow" type="number" min="1" value="1" />
+                </div>
+                <div class="field">
+                  <label for="cfgLastRow">Last Row Shown</label>
+                  <input class="input tabular-nums" id="cfgLastRow" type="number" min="1" value="1" />
+                </div>
+              </div>
+
+              <div class="toggle-row">
+                <label class="toggle-chip"><input type="checkbox" id="cfgInverted" /> Inverted Y-Axis</label>
+                <label class="toggle-chip"><input type="checkbox" id="cfgDual" /> Dual Axis</label>
+                <label class="toggle-chip"><input type="checkbox" id="cfg3D" /> 3D Effect</label>
+                <label class="toggle-chip"><input type="checkbox" id="cfgPctMode" /> Values are Percentages (%)</label>
+              </div>
+
+              <details style="margin-top:12px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--bg-main);" id="claimDetails">
+                <summary style="cursor:pointer;font-weight:600;font-size:13px;">Optional Claim Verification (Text / Caption or Structured)</summary>
+                <div class="field" style="margin-top:10px;">
+                  <label for="cfgClaimText">Chart Title, Caption, or Accompanying Statement (Auto-Extracted)</label>
+                  <textarea class="input" id="cfgClaimText" rows="2" placeholder="e.g. Sales increased by 80% from Q1 2025 to Q4 2025 because of our redesign"></textarea>
+                </div>
+                <div class="form-grid" style="margin-top:10px;">
+                  <div class="field">
+                    <label for="claimItemA">Item / Period A (Baseline)</label>
+                    <input class="input" id="claimItemA" list="claimItemsDatalist" placeholder="Baseline label..." />
+                  </div>
+                  <div class="field">
+                    <label for="claimItemB">Item / Period B (Compared)</label>
+                    <input class="input" id="claimItemB" list="claimItemsDatalist" placeholder="Compared label..." />
+                  </div>
+                  <datalist id="claimItemsDatalist"></datalist>
+                  <div class="field">
+                    <label for="claimDirection">Claimed Direction</label>
+                    <select class="select" id="claimDirection">
+                      <option value="">No claim</option>
+                      <option value="increase">Increase</option>
+                      <option value="decrease">Decrease</option>
+                      <option value="no_change">No Change</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="claimMagnitude">Claimed Change Size</label>
+                    <div style="display:flex;gap:6px;">
+                      <input class="input tabular-nums" id="claimMagnitude" type="number" step="any" placeholder="e.g. 50" />
+                      <select class="select" id="claimUnit" style="width:115px;">
+                        <option value="percent">%</option>
+                        <option value="times">times</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <label class="toggle-chip" style="margin-top:10px;background:var(--bg-card);">
+                  <input type="checkbox" id="claimCausation" /> Claim asserts cause &amp; effect
+                </label>
+              </details>
+            </div>
+          </div>
+
+          <!-- Chart-Only Image Inspection Panel (when image uploaded without committed dataset) -->
+          <div id="chartOnlyPanel" class="hidden" style="margin-bottom:18px;"></div>
+
+          <!-- Progress / Loading State during Audit -->
+          <div id="auditProgressCard" class="card hidden" style="margin-bottom:18px;">
+            <div style="font-weight:700;font-size:14px;margin-bottom:6px;">Running Unified 5-Module Integrity Pipeline...</div>
+            <div class="pipeline-stage-list" id="auditPipelineBadges">
+              <span class="badge badge-pass">Misleadingness Detection</span>
+              <span class="badge badge-pass">Explainable Evidence</span>
+              <span class="badge badge-pass">Statistical Uncertainty</span>
+              <span class="badge badge-pass">WCAG Accessibility</span>
+              <span class="badge badge-pass">Chart Recommendations</span>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div id="workspaceEmptyState" class="card empty-state">
+            <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+              <rect x="6" y="10" width="44" height="36" rx="8" fill="#E6F0EB" stroke="#B8DCD4" stroke-width="1.5"/>
+              <path d="M16 36V26M24 36V20M32 36V29M40 36V17" stroke="#477F78" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <h3 style="font-size:16px;margin-bottom:6px;">Ready to Inspect Visualization Integrity</h3>
+            <p style="max-width:560px;margin:0 auto;font-size:13px;">
+              Upload a CSV, Excel workbook, or chart image above and run <strong>VeriViz · ChartCheck</strong> to explore Explainability, Truth Simulator, Chart Recommendations, Statistical Uncertainty, and Accessibility Audit.
+            </p>
+          </div>
+
+          <!-- 6-Tab Unified Results Dashboard -->
+          <div id="workspaceResults" class="hidden">
+            <div class="card" style="margin-bottom:16px;">
+              <div class="integrity-header" style="margin-bottom:12px;">
+                <div class="score-widget">
+                  <div class="score-ring-wrap">
+                    <svg class="score-ring-svg" viewBox="0 0 68 68">
+                      <circle class="score-ring-track" cx="34" cy="34" r="28"></circle>
+                      <circle class="score-ring-progress" id="scoreRingCircle" cx="34" cy="34" r="28" stroke-dasharray="175.93" stroke-dashoffset="0"></circle>
+                    </svg>
+                    <div class="score-ring-text tabular-nums" id="scoreRingText">100</div>
+                  </div>
+                  <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <h2 class="card-title" id="resultTitle">Analysis Results</h2>
+                      <span class="badge" id="resultStatusBadge">Verified</span>
+                      <span class="badge badge-neutral" id="resultAccBadge">WCAG: —</span>
+                      <span class="badge badge-neutral" id="resultAiBadge">Deterministic</span>
+                    </div>
+                    <p class="card-subtitle" id="resultSubtitle"></p>
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-primary btn-sm" id="solveAndCorrectBtn" type="button" title="Apply honest axes, uncertainty bounds, and WCAG fixes">
+                    <i data-lucide="wand-2"></i>
+                    <span>Solve &amp; Correct Report</span>
+                  </button>
+                  <button class="btn btn-sage btn-sm" id="openStudioBtn" type="button">
+                    <i data-lucide="sliders-horizontal"></i>
+                    <span>Before / After Slider</span>
+                  </button>
+                  <button class="btn btn-sm" id="downloadPdfReportBtn" type="button">
+                    <i data-lucide="file-down"></i>
+                    <span>Export PDF</span>
+                  </button>
+                  <button class="btn btn-sm" id="downloadHtmlReportBtn" type="button">
+                    <i data-lucide="download"></i>
+                    <span>HTML Report</span>
+                  </button>
+                  <button class="btn btn-sm" id="downloadJsonReportBtn" type="button">
+                    <i data-lucide="file-code"></i>
+                    <span>JSON</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 6 Navigation Tabs -->
+              <div class="results-tabs" role="tablist" aria-label="Analysis Result Modules">
+                <button class="results-tab-btn active" data-results-tab="overview" role="tab" type="button">1. Overview</button>
+                <button class="results-tab-btn" data-results-tab="explainability" role="tab" type="button">2. Explainability</button>
+                <button class="results-tab-btn" data-results-tab="simulator" role="tab" type="button">3. Truth Simulator</button>
+                <button class="results-tab-btn" data-results-tab="recommendations" role="tab" type="button">4. Chart Recommendations</button>
+                <button class="results-tab-btn" data-results-tab="uncertainty" role="tab" type="button">5. Statistical Uncertainty</button>
+                <button class="results-tab-btn" data-results-tab="accessibility" role="tab" type="button">6. Accessibility Audit</button>
+              </div>
+
+              <!-- TAB 1: OVERVIEW -->
+              <div id="results-tab-overview" class="results-tab-panel active">
+                <div id="aiBriefBox" class="alert-banner alert-success hidden" style="margin-bottom:14px;"></div>
+                <div class="grid-2">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                      <span class="chart-card-tag" style="color:var(--high-fg);">Original (As Configured)</span>
+                      <span class="badge badge-neutral" id="origMetaBadge"></span>
+                    </div>
+                    <div class="chart-stage">
+                      <canvas id="originalChartCanvas"></canvas>
+                    </div>
+                    <div id="highlightBanner" class="hidden" style="margin-top:8px;font-size:12px;color:var(--accent-primary);font-weight:600;"></div>
+                  </div>
+
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                      <span class="chart-card-tag" style="color:var(--accent-primary);">Honest Redraw</span>
+                      <span class="badge badge-pass" id="honestMetaBadge">Baseline &amp; Scale Restored</span>
+                    </div>
+                    <div class="chart-stage">
+                      <canvas id="honestChartCanvas"></canvas>
+                    </div>
+                    <div id="correctionsSummary" style="margin-top:8px;font-size:12px;color:var(--text-secondary);"></div>
+                  </div>
+                </div>
+                <div id="overviewModuleSnapshots" class="sim-metrics-strip" style="margin-top:16px;"></div>
+                <div id="extractedClaimsContainer" style="margin-top:16px;"></div>
+              </div>
+
+              <!-- TAB 2: EXPLAINABILITY -->
+              <div id="results-tab-explainability" class="results-tab-panel">
+                <div class="grid-analysis-main">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                      <div>
+                        <h3 class="card-title">AI Explainability Panel</h3>
+                        <p class="card-subtitle">Click a finding card to highlight the exact region on the chart and expand "Why was this flagged?"</p>
+                      </div>
+                      <span class="badge badge-neutral" id="findingsCountBadge">0 issues</span>
+                    </div>
+                    <div id="findingsList" class="findings-list"></div>
+                  </div>
+
+                  <div>
+                    <div style="margin-bottom:14px;">
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                        <strong style="font-size:13px;">Interactive Region Highlight Preview</strong>
+                        <span class="badge badge-neutral" id="explainHighlightBadge">Select a finding</span>
+                      </div>
+                      <div class="chart-stage" style="height:245px;">
+                        <canvas id="explainOriginalCanvas"></canvas>
+                      </div>
+                    </div>
+                    <div style="border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--bg-main);">
+                      <h3 class="card-title" style="margin-bottom:8px;">Passed Checks, Advisories &amp; Limits</h3>
+                      <div id="explainabilityPanel"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 3: TRUTH SIMULATOR -->
+              <div id="results-tab-simulator" class="results-tab-panel">
+                <div id="truthSimulatorContainer"></div>
+              </div>
+
+              <!-- TAB 4: CHART RECOMMENDATIONS -->
+              <div id="results-tab-recommendations" class="results-tab-panel">
+                <div id="recommendationsContainer"></div>
+              </div>
+
+              <!-- TAB 5: STATISTICAL UNCERTAINTY -->
+              <div id="results-tab-uncertainty" class="results-tab-panel">
+                <div id="uncertaintyContainer"></div>
+              </div>
+
+              <!-- TAB 6: ACCESSIBILITY AUDIT -->
+              <div id="results-tab-accessibility" class="results-tab-panel">
+                <div id="accessibilityContainer"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2B: DATA REPAIR RESULTS -->
+        <section id="view-repair" class="view-panel">
+          <div id="repairResultsContainer"></div>
+        </section>
+
+        <!-- VIEW 3: ANALYSIS HISTORY -->
+        <section id="view-history" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Analysis History</h2>
+                <p class="card-subtitle">Every chart audit executed in this session with real thumbnails and scores</p>
+              </div>
+              <input class="input" id="historySearchInput" placeholder="Filter by title or filename..." style="max-width:260px;" />
+            </div>
+            <div id="historyFullList"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: CORRECTION STUDIO -->
+        <section id="view-studio" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Chart Correction Studio</h2>
+                <p class="card-subtitle">Drag the comparison slider to visually contrast the configured chart against its honest redraw</p>
+              </div>
+              <div class="tabs">
+                <button class="tab-btn active" data-studio-mode="slider" type="button">Slider Overlay</button>
+                <button class="tab-btn" data-studio-mode="side" type="button">Side by Side</button>
+              </div>
+            </div>
+            <div id="studioBody"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: REPORTS -->
+        <section id="view-reports" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Integrity Report Preview</h2>
+                <p class="card-subtitle">Multi-page PDF, self-contained HTML, and structured JSON audit briefing</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" id="reportDownloadPdfBtn" type="button" disabled>Export PDF</button>
+                <button class="btn btn-sm" id="reportDownloadHtmlBtn" type="button" disabled>Download HTML</button>
+                <button class="btn btn-sm" id="reportDownloadJsonBtn" type="button" disabled>Download JSON</button>
+              </div>
+            </div>
+            <div id="reportPreviewContainer"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: SETTINGS -->
+        <section id="view-settings" class="view-panel">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Presentation &amp; AI Configuration</h2>
+                  <p class="card-subtitle">Tune display readability and inspect optional Gemini API credential status</p>
+                </div>
+              </div>
+              <div class="toggle-row" style="margin-top:0;flex-direction:column;align-items:flex-start;">
+                <label class="toggle-chip" style="width:100%;justify-content:space-between;">
+                  <span>Projector Mode (larger typography &amp; thicker chart strokes)</span>
+                  <input type="checkbox" id="settingProjectorMode" />
+                </label>
+                <label class="toggle-chip" style="width:100%;justify-content:space-between;">
+                  <span>Enable Smooth Chart Transitions</span>
+                  <input type="checkbox" id="settingChartAnim" checked />
+                </label>
+              </div>
+              <div id="settingsAiStatusBox" style="margin-top:14px;"></div>
+              <div style="margin-top:14px;border:1px solid var(--border);border-radius:12px;padding:13px;background:var(--bg-main);font-size:12.5px;">
+                <strong style="display:block;margin-bottom:4px;color:var(--accent-primary);">Browser Chart Auditor Extension (Chrome / Edge)</strong>
+                <div style="color:var(--text-secondary);">
+                  Load the unpacked Manifest V3 extension from <code>browser_extension/</code> via <code>chrome://extensions</code> to capture <code>&lt;canvas&gt;</code>, <code>&lt;svg&gt;</code>, and <code>&lt;img&gt;</code> charts on any webpage and send them straight to VeriViz (<code>POST /api/extension/inspect</code>).
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Deterministic Rules &amp; Scoring Rubric</h2>
+                  <p class="card-subtitle">Exact mathematical thresholds computed by Python backend</p>
+                </div>
+              </div>
+              <div id="settingsLimitsList" style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

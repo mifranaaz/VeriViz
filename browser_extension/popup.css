@@ -1,0 +1,83 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  width: 390px;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #F7F8F5;
+  color: #273B39;
+  font-size: 13px;
+}
+.shell { padding: 14px; }
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #E5EAE5;
+  margin-bottom: 10px;
+}
+.brand { font-weight: 700; font-size: 14px; color: #477F78; }
+.sub { font-size: 11px; color: #75827D; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.server-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 11.5px;
+  color: #75827D;
+}
+.server-row input {
+  flex: 1;
+  padding: 5px 8px;
+  border: 1px solid #E5EAE5;
+  border-radius: 7px;
+  background: #FFFFFF;
+  color: #273B39;
+  font-size: 12px;
+}
+.list { display: flex; flex-direction: column; gap: 8px; max-height: 290px; overflow-y: auto; }
+.chart-item {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #E5EAE5;
+  border-radius: 10px;
+  padding: 9px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.thumb {
+  width: 68px;
+  height: 46px;
+  object-fit: contain;
+  border: 1px solid #E5EAE5;
+  border-radius: 6px;
+  background: #FFFFFF;
+}
+.meta { flex: 1; min-width: 0; }
+.meta-title { font-weight: 600; font-size: 12px; }
+.meta-cap { font-size: 11px; color: #75827D; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btn {
+  border: 1px solid #E5EAE5;
+  background: #FFFFFF;
+  color: #273B39;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+}
+.btn-primary {
+  background: #477F78;
+  border-color: #477F78;
+  color: #FFFFFF;
+}
+.btn-sm { padding: 4px 8px; font-size: 11px; }
+.status, .result {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #E5EAE5;
+  background: #FFFFFF;
+  font-size: 12px;
+}
+.hidden { display: none; }
