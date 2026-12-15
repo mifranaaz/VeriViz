@@ -1,55 +1,191 @@
-# VeriViz · ChartCheck — Editorial Intelligence Visualization Auditing Platform
+# VeriViz – ChartCheck
+### AI-Powered Misleading Data Visualization Detector
 
-**VeriViz · ChartCheck** is an explainable, light-themed (`Editorial Intelligence`) data visualization integrity platform. It audits uploaded charts and datasets across five integrated intelligence modules, exposes exact mathematical evidence, lets users simulate presentation choices, checks statistical uncertainty, audits WCAG accessibility, recommends appropriate visualizations, and exports multi-page PDF / HTML / JSON audit reports.
+<p align="center">
+  <b>Making Data Honest, Transparent, and Trustworthy.</b>
+</p>
 
-## Tech Stack
+## About the Project
 
-- **Backend:** Python 3.12+, FastAPI, pandas, NumPy, SciPy, Pillow, pytest (no database, no login, no mandatory paid keys)
-- **Frontend:** Plain HTML5, CSS3 (`#F7F8F5` / `#FFFFFF` / `#477F78` / `#273B39`), Vanilla ES Modules, Chart.js v4, Tesseract.js v5, Lucide Icons
-- **Optional AI Synthesis:** `google-genai` when `GEMINI_API_KEY` is configured on the backend (all core checks run deterministically in Python even without credentials)
+**VeriViz (ChartCheck)** is an AI-powered platform designed to identify misleading data visualizations and deceptive graphical representations.
 
-## Quick Setup & Run
+Charts and graphs are widely used to communicate information, but improper scales, manipulated axes, distorted proportions, and selective data presentation can lead to incorrect interpretations.
 
-1. **Install dependencies:**
-   ```bash
-   python -m pip install -r requirements.txt
-   ```
+VeriViz aims to analyze visualizations, identify potentially misleading design techniques, and provide understandable explanations backed by numerical evidence.
 
-2. **Optional Gemini integration (backend only):**
-   ```bash
-   set GEMINI_API_KEY=your_key_here
-   ```
-   *(Optional model override: `VERIVIZ_GEMINI_MODEL`, default `gemini-2.5-flash`.)*
+Our mission is to make data interpretation more transparent, reliable, and accessible to everyone.
 
-3. **Start the FastAPI server:**
-   ```bash
-   python -m uvicorn main:app --reload --port 8000
-   ```
+## Problem Statement
 
-4. **Open in browser:**
-   Visit `http://127.0.0.1:8000`
+Data visualizations influence decisions in education, journalism, business, research, and everyday life.
 
-5. **Run all tests:**
-   ```bash
-   python -m pytest -v tests/
-   ```
+However, misleading charts can:
+- Distort the actual meaning of data.
+- Exaggerate or minimize differences.
+- Hide important information.
+- Create false impressions through inappropriate scales.
+- Encourage unsupported conclusions.
 
-## Integrated Auditing Modules
+Most people may not recognize these techniques, making it difficult to distinguish trustworthy visualizations from deceptive ones.
 
-1. **Explainable AI Misleadingness Detection** (`app/checks/`, `app/explainability.py`):
-   - Checks 1–7: Truncated Y-axis (bar High / line Warning), Lie Factor (`((b-a)/(a-m)) / ((b-a)/a)`), Pie math (`99%–101%`, slice `value/total` parity, negatives), Uneven numeric/date intervals, Inverted/Dual/3D settings, Chosen Window OLS linear regression comparison, and Claim verification (`percent`/`times`, causation warning, Pearson `r`, `n < 10`), plus missing/generic labels.
-   - Assigns `Low` / `Medium` / `High` severity, confidence levels, interactive chart region highlighting, and expandable **"Why was this flagged?"** breakdowns.
-2. **Truth Simulator (Interactive What-If Analysis)** (`app/simulator.py`, `static/js/simulator.js`):
-   - Interactively adjusts Y-min, Y-max, tick interval step size, scale range padding, bar baseline, aspect ratio, and axis inversion side-by-side without changing underlying numbers.
-3. **Intelligent Chart Recommendations** (`app/recommendations.py`, `static/js/recommendations.js`):
-   - Inspects column schemas and types to recommend and generate live **Bar, Line, Area, Scatter, Histogram, Box Plot, Heatmap**, and **Pie/Donut** (only when appropriate) charts.
-4. **Statistical Uncertainty Analyzer** (`app/uncertainty.py`, `static/js/uncertainty.js`):
-   - Computes sample size, completeness, SD, IQR, CV, Standard Error, Student-$t$ 95% CI + Bootstrap CI, Margin of Error, and IQR/Z-score outliers; withholds CIs honestly when `n < 5` and warns on time-ordering, skewness, or `n < 10`.
-5. **WCAG Accessibility Audit** (`app/accessibility.py`, `static/js/accessibility.js`):
-   - Measures real WCAG 2.1 luminance contrast ratios (`>= 4.5:1` text, `>= 3.0:1` graphics), color-only reliance, typography size, missing titles/units/legends, generates alt text & plain-language descriptions, and provides one-click **"Apply Accessibility Improvements"** before-and-after previews.
-6. **Unified Upload & Export** (`app/csv_handler.py`, `app/image_analyzer.py`, `app/report_pdf.py`):
-   - Supports **CSV**, **Excel (`.xlsx`/`.xlsm`)**, **Chart-Only Image inspection** (Pillow + Tesseract.js OCR + editable table), and **PDF / HTML / JSON** report downloads.
-7. **AI Automatic CSV Correction & File Generation** (`app/csv_repair.py`, `app/repair_storage.py`, `app/repair_pdf.py`, `static/js/repair.js`):
-   - **Upload -> Detect -> Auto-Repair -> Re-Validate -> Download -> Analyze**: Automatically fixes safe formatting (`$1,200.50` -> `1200.5`), standardizes inconsistent categories (`north`/`  NORTH  ` -> `North`), normalizes mixed dates to ISO `YYYY-MM-DD`, removes exact duplicates, applies bounded numeric imputation, and isolates corrupted/ambiguous records (`error_text`, invalid dates `2025-02-30`, outliers, negatives, invalid percentages) for review without fabricating data.
-   - Generates real downloadable deliverables (`veriviz_cleaned_dataset.csv`, `veriviz_correction_report.pdf`, `veriviz_change_log.csv`, and conditional `veriviz_review_required.csv`) via path-traversal-guarded temporary job storage and immediately activates the cleaned CSV across all 6 auditing tabs with no second upload required.
-   - Sample faulty CSV included at [`sample_data/veriviz_error_test_dataset.csv`](sample_data/veriviz_error_test_dataset.csv).
+## Our Solution
+
+VeriViz provides an intelligent approach to evaluating data visualizations by identifying suspicious chart designs and highlighting potential issues.
+
+The platform aims to help users understand not just what a chart displays, but whether its presentation accurately represents the underlying data.
+
+## Key Features
+
+- **Chart Analysis:** Analyze data visualizations for potentially misleading elements.
+- **Misleading Design Detection:** Identify issues such as truncated axes, incorrect scales, and distorted proportions.
+- **Evidence-Based Explanations:** Show numerical evidence supporting detected findings.
+- **Data Integrity Checks:** Identify inconsistencies between chart representations and supplied data.
+- **Claim Verification:** Evaluate whether conclusions are supported by the available data.
+- **Interactive Analysis:** Present findings in an understandable format.
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Backend | Python, FastAPI |
+| Frontend | HTML, CSS, JavaScript (as applicable) |
+| Data Processing | Python |
+| API Framework | FastAPI |
+| Testing | Pytest |
+| Version Control | Git & GitHub |
+| Deployment | Vercel |
+
+## Project Structure
+
+```text
+VeriViz/
+│
+├── app/                # Application modules
+├── browser_extension/  # Browser extension
+├── demo_audit/         # Demonstration and audit resources
+├── sample_data/        # Sample datasets
+├── static/             # Static assets
+├── tests/              # Test cases
+│
+├── main.py             # Main application entry point
+├── requirements.txt    # Python dependencies
+├── README.md           # Project documentation
+└── .gitignore
+```
+
+## Getting Started
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/mifranaaz/VeriViz.git
+```
+
+### 2. Navigate to the Project
+
+```bash
+cd VeriViz
+```
+
+### 3. Create a Virtual Environment
+
+```bash
+python -m venv venv
+```
+
+Activate it:
+
+**Windows**
+```bash
+venv\Scripts\activate
+```
+
+**Linux / macOS**
+```bash
+source venv/bin/activate
+```
+
+### 4. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 5. Run the Application
+
+```bash
+uvicorn main:app --reload
+```
+
+Open your browser:
+
+```text
+http://127.0.0.1:8000
+```
+
+*Note: The run command assumes the FastAPI application is exposed as `app` inside `main.py`.*
+
+## How VeriViz Works
+
+1. **Input:** The user provides chart data, visualization settings, and optionally a claim.
+2. **Analysis:** The system examines the supplied information for potentially misleading patterns.
+3. **Detection:** Suspicious visualization techniques and inconsistencies are identified.
+4. **Evidence:** Numerical evidence is presented to support each finding.
+5. **Explanation:** Users receive understandable insights to help them interpret the visualization.
+
+## Testing
+
+Run the project tests using:
+
+```bash
+pytest
+```
+
+## Project Objectives
+
+- Promote data literacy and responsible visualization.
+- Improve awareness of misleading graphical techniques.
+- Encourage evidence-based decision-making.
+- Make chart interpretation easier for non-technical users.
+- Improve transparency and trust in data communication.
+
+## Future Scope
+
+- Advanced AI-based chart image analysis.
+- OCR-based data extraction from chart images.
+- Support for additional visualization formats.
+- Enhanced claim verification.
+- Browser extension integration.
+- Multilingual explanations.
+- Advanced explainable AI capabilities.
+
+## Contributors
+
+Developed as a collaborative project with the goal of making data visualization more transparent and trustworthy.
+
+## License
+
+This project is intended for educational, research, and innovation purposes.
+
+---
+
+<p align="center">
+  <b>VeriViz – Don't Just Trust the Chart. Verify It.</b>
+</p>
+## Live Demo
+
+<badge>Deployed on Vercel</badge>
+
+**Live Application:** [VeriViz – ChartCheck]https://veri-viz.vercel.app/
+
+
+Experience VeriViz live and explore how it identifies potentially misleading data visualizations and provides evidence-based explanations.
+
+## Deployment
+
+VeriViz is deployed using **Vercel**, providing a publicly accessible web application.
+
+- **Hosting Platform:** Vercel
+- **Source Code:** GitHub
+- **Backend Framework:** FastAPI
+- **Deployment Type:** Cloud Deployment
